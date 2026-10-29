@@ -73,6 +73,44 @@ Um die Objekte zu synchronisieren, musst du die URL deiner immocore-Instanz ange
 
 ---
 
+## LiteSpeed-Server beenden Hintergrundprozesse
+
+Auf Servern mit LiteSpeed (LSWS/LSAPI, zum Beispiel Hostinger) beendet der Webserver einen PHP-Prozess,
+sobald die Verbindung geschlossen wird, über die er gestartet wurde. Der Sync startet seine
+Hintergrund-Worker genau so - mit einer nicht blockierenden Anfrage an `admin-ajax.php` - und wird deshalb
+nach wenigen Sekunden abgebrochen. Das Plugin kann das nicht erkennen: es gibt **keinen** PHP-Fehler,
+keinen fehlgeschlagenen Datensatz, keinen neuen Worker-Aufruf. Der Lauf bleibt einfach bei
+"Synchronisiert... (n/gesamt)" stehen und bewegt sich nicht mehr.
+
+Der Admin-Bereich zeigt in diesem Fall einen Hinweis an. Abhilfe schafft die LiteSpeed-Anweisung
+`noabort`. Sie muss für `admin-ajax.php` (die Worker) **und** `wp-cron.php` (den Healthcheck) gelten - in der
+`.htaccess` im WordPress-Hauptverzeichnis, **oberhalb** des WordPress-Blocks:
+
+```apache
+<IfModule LiteSpeed>
+    RewriteEngine On
+    RewriteRule (wp-cron|admin-ajax)\.php$ - [E=noabort:1]
+</IfModule>
+```
+
+Wichtig:
+
+- Die Anweisung **nicht** für alle Anfragen setzen (`.*`). LiteSpeed weist ausdrücklich darauf hin, dass eine
+  Website, die in Ressourcen-Limits läuft, dadurch komplett hängen bleiben kann. Je enger der Pfad, desto besser.
+- `ignore_user_abort(true)` hilft unter LiteSpeed **nicht** - LiteSpeed wertet diese PHP-Einstellung nicht aus.
+- `noconntimeout` ist hier nicht nötig: es würde die Verbindung offen halten, die der Sync absichtlich sofort
+  schließt.
+- Nachweis: nicht im PHP-Log, sondern im **LiteSpeed-Fehlerprotokoll** (im Hosting-Panel oft unter
+  Logs/Error Log). Dort darf für die Sync-Requests keine Zeile `Abort request processing ... kill: 1` mehr
+  auftauchen. Startet man danach einen Sync, läuft er durch.
+- Alternativ kann die Anweisung auch der Hoster setzen (LiteSpeed: "External Application Abort: No Abort").
+  Das gilt dann für alle Websites des Servers.
+
+Das Plugin erkennt die Anweisung selbst: der Worker merkt sich, was er vorgefunden hat, und der Hinweis im
+Admin-Bereich verschwindet, sobald `noabort` dort ankommt.
+
+---
+
 ## Einbettung der Objektsuche/-karte
 
 Die einfache Objektsuche/-karte kann über den 

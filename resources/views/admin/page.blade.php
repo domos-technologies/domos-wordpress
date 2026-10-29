@@ -276,8 +276,7 @@
             </div>
         </div>
         <div class="relative w-full mt-2 content">
-
-			{{-- Sync Page --}}
+{{-- Sync Page --}}
             <div :id="$id(tabId + '-content')" x-show="tabContentActive($el)" class="relative">
                 <div class="border rounded-lg shadow-sm bg-gray-50 text-gray-900 overflow-hidden">
                     <div class="flex flex-col space-y-1.5 p-6">
@@ -402,6 +401,27 @@
                         </div>
                     </template>
                 </div>
+			{{-- LiteSpeed kills background workers when the loopback connection that started
+			     them closes, which can stop the sync without any error. Hidden again once a
+			     worker request reports the `noabort` fix. See ServerAbortWarning. --}}
+			@if ($worker_abort_warning)
+				<div class="w-full mt-8 px-6 py-4 space-y-2 border rounded-lg bg-amber-50 text-amber-950 border-amber-100">
+					<p class="font-semibold">LiteSpeed kann den Sync beeinträchtigen</p>
+
+					<p class="text-sm">
+						Dieser Server beendet Hintergrundprozesse, sobald die Verbindung geschlossen wird - in
+						manchen Fällen bricht der Sync dadurch ab. Abhilfe ist die Anweisung <code>noabort</code>
+						in der <code>.htaccess</code>.
+					</p>
+
+					<p class="text-sm">
+						<a href="{{ $worker_abort_readme }}" target="_blank" rel="noopener noreferrer" class="underline">
+							Anleitung und Snippet im README
+						</a>
+					</p>
+				</div>
+			@endif
+
             </div>
 
 

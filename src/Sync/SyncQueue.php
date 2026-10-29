@@ -26,6 +26,18 @@ class SyncQueue extends \DOMOS_WP_Background_Process
 
 	protected $action = 'estate_sync';
 
+	/**
+	 * The worker request is the only place where LiteSpeed's `noabort` setting is
+	 * visible, so record what this request saw before the queue does anything with
+	 * it. See ServerAbortWarning for why that matters.
+	 */
+	public function maybe_handle()
+	{
+		ServerAbortWarning::observe($_SERVER);
+
+		return parent::maybe_handle();
+	}
+
 	protected function task($item)
 	{
 		$estateId = $item['estate_id'] ?? null;

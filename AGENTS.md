@@ -255,6 +255,19 @@ Conventions worth knowing before you touch things:
   `SyncRunStatusTest` and `SyncManagerTest` cover the paths a test can reach;
   `abort()` itself cannot be unit tested because the library enumerates batches
   with raw SQL against `$wpdb`, so it is verified on a live site.
+- **LiteSpeed aborts background workers, and the plugin detects it.** LiteSpeed
+  kills a PHP process as soon as the connection that started it closes, and the
+  workers are started with exactly such a non-blocking loopback request - so the
+  sync stops with no PHP error, no failed estate and no new worker call. The
+  admin screen warns about it, and the customer-facing fix (the `.htaccess`
+  snippet, why `.*` is wrong, why `ignore_user_abort` does not help, and the
+  LiteSpeed error log as the only proof) lives in README.md, section
+  "LiteSpeed-Server beenden Hintergrundprozesse". `SyncQueue::maybe_handle()`
+  reports the worker's `noabort` environment variable to `ServerAbortWarning`,
+  which is the only request where it is visible - the admin screen cannot see it,
+  because the rule never matches an admin page view. Keep
+  `ServerAbortWarning::README_URL`'s anchor in sync with that README heading: it
+  is a hardcoded GitHub link.
 - **Do not run `composer lint` blindly.** Pint's default preset uses four
   spaces, while `.editorconfig` and most of `src/` use tabs, so it would
   reindent the repository. There is no lint job in CI for the same reason.

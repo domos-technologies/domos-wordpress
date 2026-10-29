@@ -14,7 +14,7 @@ class UpdateServiceProvider implements Provider
 	public function boot()
 	{
 		$updateChecker = PucFactory::buildUpdateChecker(
-			'https://github.com/domos-technologies/domos-wordpress',
+			DOMOS_CORE_REPO_URL,
 			DOMOS_CORE_ROOT_FILE,
 			DOMOS_CORE_SLUG
 		);

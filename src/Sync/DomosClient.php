@@ -327,6 +327,14 @@ class DomosClient
 
 	protected function shouldVerifySsl($url): bool
 	{
+		// The https_ssl_verify filter is applied with whatever URL the caller
+		// passed, and other code does call it with null - which made parse_url()
+		// raise a deprecation on every page view. An unknown URL is not one of
+		// ours, so verify it normally.
+		if (!is_string($url) || $url === '') {
+			return true;
+		}
+
 		$isOurRequest = parse_url($url, PHP_URL_HOST) === $this->host;
 		$isTestDomain = str($this->host)->endsWith(".test");
 

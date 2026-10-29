@@ -262,4 +262,51 @@ final class DomosClientTest extends TestCase
 
 		self::assertSame('ANH Hausbesitz', $this->client()->whoami()['customer']['name']);
 	}
+
+	/**
+	 * WordPress applies the https_ssl_verify filter with whatever URL the caller
+	 * passed, and other code does call it with a null URL. parse_url(null) raised a
+	 * deprecation on every page view of a site that hit that path (a TypeError on
+	 * PHP 9), so the filter has to tolerate a URL it cannot use.
+	 */
+	public function test_the_ssl_filter_tolerates_a_url_that_cannot_be_used(): void
+	{
+		$deprecations = [];
+
+		// PHPUnit reports a PHP-native deprecation but does not fail on it, so
+		// catch it here: this assertion is what pins the fix.
+		set_error_handler(function (int $severity, string $message) use (&$deprecations): bool {
+			if ($severity === E_DEPRECATED) {
+				$deprecations[] = $message;
+
+				return true;
+			}
+
+			return false;
+		});
+
+		try {
+			self::assertTrue(apply_filters('https_ssl_verify', true, null));
+			self::assertTrue(apply_filters('https_ssl_verify', true, ''));
+		} finally {
+			restore_error_handler();
+		}
+
+		self::assertSame([], $deprecations, 'The filter must not hand an unusable URL to parse_url().');
+	}
+
+	public function test_the_ssl_filter_disables_verification_for_our_own_development_domain(): void
+	{
+		$this->boot('https://dev.immocore.test');
+
+		self::assertFalse(
+			apply_filters('https_ssl_verify', true, 'https://dev.immocore.test/wp-admin/admin-ajax.php'),
+			'Loopback requests to our own .test domain must skip verification.'
+		);
+
+		self::assertTrue(
+			apply_filters('https_ssl_verify', true, 'https://brokerei.immocore.app/api/sync/v2/estate-ids'),
+			'A request to any other host keeps verification on.'
+		);
+	}
 }

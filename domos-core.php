@@ -24,6 +24,9 @@ define('DOMOS_CORE_ROOT_FILE', __FILE__);
 define('DOMOS_CORE_URL', plugin_dir_url(__FILE__));
 define('DOMOS_CORE_VERSION', '3.7.0');
 define('DOMOS_CORE_SLUG', 'domos-core');
+// Single source for the repository URL: the update checker needs it, and the
+// admin notice links to the README section that explains server-side aborts.
+define('DOMOS_CORE_REPO_URL', 'https://github.com/domos-technologies/domos-wordpress');
 
 $plugin = new Domos\Core\Providers\DomosCoreServiceProvider;
 $plugin->register();

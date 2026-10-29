@@ -6,6 +6,7 @@ use Domos\Core\DOMOS;
 use Domos\Core\Pages\AdminPage\HasMenuItem;
 use Domos\Core\Pages\AdminPage\MenuItem;
 use Domos\Core\Pages\AdminPage\OutputsHTML;
+use Domos\Core\Sync\ServerAbortWarning;
 use Domos\Core\Sync\SyncManager;
 
 class MainSettings implements AdminPage, HasMenuItem
@@ -21,6 +22,10 @@ class MainSettings implements AdminPage, HasMenuItem
 	        'token' => $domos->options->token->get(),
 			'languages' => $domos->options->languages->get(),
 			'default_language' => $domos->options->default_language->get(),
+			// Server-side warning about a LiteSpeed server killing the workers; the
+			// worker itself reports whether the `noabort` fix has arrived.
+			'worker_abort_warning' => ServerAbortWarning::shouldShow(),
+			'worker_abort_readme' => ServerAbortWarning::README_URL,
         ])->render();
     }
 

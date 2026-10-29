@@ -38,6 +38,7 @@ define('DOMOS_CORE_ROOT', dirname(__DIR__));
 define('DOMOS_CORE_ROOT_FILE', dirname(__DIR__).'/domos-core.php');
 define('DOMOS_CORE_URL', 'https://example.test/wp-content/plugins/domos-core/');
 define('DOMOS_CORE_SLUG', 'domos-core');
+define('DOMOS_CORE_REPO_URL', 'https://github.com/domos-technologies/domos-wordpress');
 
 /*
  * WordPress defines this in wp-includes/default-constants.php, and the plugin
