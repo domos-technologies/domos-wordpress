@@ -3,6 +3,10 @@
 /** @var ?string $token */
 /** @var string[] $languages */
 /** @var string $default_language */
+/** @var string $color A value of \Domos\Core\ColorChoice */
+/** @var ?string $custom_color */
+/** @var ?array{primary: array<string, string>, secondary: array<string, string>} $branding */
+/** @var bool $is_color_filtered Does the theme set the colors with the filter domos_primary_shades? */
 ?>
 
 <script src="{{ domos_plugin_url('resources/js/cdn/alpine-3.13.8.min.js') }}"></script>
@@ -28,6 +32,13 @@
 		},
 
         settings: {
+        	status: 'idle',
+        	message: null,
+        },
+
+        colors: {
+        	color: @js($color),
+        	custom_color: @js($custom_color ?? '#2e7d32'),
         	status: 'idle',
         	message: null,
         },
@@ -175,6 +186,43 @@
             }
         },
 
+        async saveColors() {
+        	if (this.colors.status === 'saving') {
+				return;
+			}
+
+			this.colors.status = 'saving';
+			this.colors.message = null;
+
+			try {
+				const response = await fetch('{{ rest_url('domos/admin/save-color-settings') }}', {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						'X-WP-Nonce': this.nonce,
+					},
+					body: JSON.stringify({
+						color: this.colors.color,
+						custom_color: this.colors.custom_color,
+					}),
+				});
+
+				const data = await response.json();
+
+				if (!response.ok) {
+					this.colors.message = data.message;
+					this.colors.status = 'error';
+				} else {
+					this.colors.status = 'saved';
+				}
+			} catch (e) {
+				console.error(e);
+
+				this.colors.message = 'Ein unbekannter Fehler ist aufgetreten.';
+				this.colors.status = 'error';
+			}
+        },
+
         async saveSettings() {
         	if (this.settings.status === 'saving') {
 				return;
@@ -257,11 +305,11 @@
                 return this.tabSelected == tabContent.id.replace(this.tabId + '-content-', '');
             }
         }"
-        class="relative w-full max-w-sm"
+        class="relative w-full max-w-md"
     >
 
         <div x-ref="tabButtons"
-             class="relative inline-grid items-center justify-center w-full h-10 grid-cols-2 p-1 text-gray-500 bg-gray-100 rounded-lg select-none">
+             class="relative inline-grid items-center justify-center w-full h-10 grid-cols-3 p-1 text-gray-500 bg-gray-100 rounded-lg select-none">
             <button :id="$id(tabId)" @click="tabButtonClicked($el);" type="button"
                     class="relative z-20 inline-flex items-center justify-center w-full h-8 px-3 text-sm font-medium transition-all rounded-md cursor-pointer whitespace-nowrap">
                 Sync
@@ -271,7 +319,11 @@
                     class="relative z-20 inline-flex items-center justify-center w-full h-8 px-3 text-sm font-medium transition-all rounded-md cursor-pointer whitespace-nowrap">
                 API-Einstellungen
             </button>
-            <div x-ref="tabMarker" class="absolute left-0 z-10 w-1/2 h-full duration-300 ease-out" x-cloak>
+            <button :id="$id(tabId)" @click="tabButtonClicked($el);" type="button"
+                    class="relative z-20 inline-flex items-center justify-center w-full h-8 px-3 text-sm font-medium transition-all rounded-md cursor-pointer whitespace-nowrap">
+                Darstellung
+            </button>
+            <div x-ref="tabMarker" class="absolute left-0 z-10 w-1/3 h-full duration-300 ease-out" x-cloak>
                 <div class="w-full h-full bg-white rounded-md shadow-sm"></div>
             </div>
         </div>
@@ -528,6 +580,92 @@
 								<p><strong>Einstellungen erfolgreich gespeichert.</strong></p>
 								<p x-text="settings.message"></p>
 							</div>
+							<x-icons.check class="w-6 h-6 flex-shrink-0 text-teal-500 rounded-full border-2 bg-teal-100 p-1 border-teal-500 stroke-[4px]" />
+						</div>
+					</template>
+                </form>
+            </div>
+
+			{{-- Appearance Page --}}
+            <div :id="$id(tabId + '-content')" x-show="tabContentActive($el)" class="relative" x-cloak>
+                <form
+					class="border rounded-lg shadow-sm overflow-hidden bg-gray-50 text-gray-900"
+					@submit.prevent="saveColors"
+				>
+                    <div class="flex flex-col space-y-1.5 p-6">
+                        <h3 class="text-lg font-semibold leading-none tracking-tight">Darstellung</h3>
+                        <p class="text-sm text-gray-500">Farbe der Objektlisten, Karten und Exposés auf dieser Website.</p>
+                    </div>
+
+                    <fieldset class="p-6 pt-0 space-y-2">
+                        <legend class="sr-only">Farbe</legend>
+
+                        @foreach ([
+                            'primary' => 'Hauptfarbe aus immocore',
+                            'secondary' => 'Zweitfarbe aus immocore',
+                        ] as $choice => $label)
+                            <label class="flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer">
+                                <input type="radio" name="color" value="{{ $choice }}" x-model="colors.color" class="!m-0" />
+                                <span class="flex-1 text-sm font-medium">{{ $label }}</span>
+                                @if (isset($branding[$choice]))
+                                    <span class="flex overflow-hidden rounded" aria-hidden="true">
+                                        @foreach (['200', '400', '600', '800'] as $shade)
+                                            <span class="block w-4 h-6" style="background-color: {{ $branding[$choice][$shade] }}"></span>
+                                        @endforeach
+                                    </span>
+                                @endif
+                            </label>
+                        @endforeach
+
+                        <label class="flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer">
+                            <input type="radio" name="color" value="custom" x-model="colors.color" class="!m-0" />
+                            <span class="flex-1 text-sm font-medium">Eigene Farbe</span>
+                            <input
+                                type="color"
+                                x-model="colors.custom_color"
+                                @input="colors.color = 'custom'"
+                                aria-label="Eigene Farbe wählen"
+                                class="w-10 h-8 p-0 border border-gray-300 rounded cursor-pointer"
+                            />
+                        </label>
+
+                        @if ($branding === null)
+                            <p class="pt-2 text-sm text-gray-500">
+                                Die Farben aus immocore werden beim Speichern der API-Einstellungen und bei jedem Sync
+                                geladen. Bis dahin gilt das Standard-Blau des Plugins.
+                            </p>
+                        @endif
+
+                        @if ($is_color_filtered)
+                            <p class="pt-2 text-sm text-amber-700">
+                                Das Theme legt die Farbe mit dem Filter domos_primary_shades fest. Es kann diese Auswahl
+                                überschreiben.
+                            </p>
+                        @endif
+                    </fieldset>
+
+                    <div class="flex items-center p-6 pt-0">
+                        <button type="submit"
+                                class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium tracking-wide text-white transition-colors duration-200 rounded-md bg-gray-950 hover:bg-gray-900 focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 focus:shadow-outline focus:outline-none">
+                            Speichern
+                        </button>
+                    </div>
+
+					<template x-if="colors.status === 'error'">
+						<div class="px-6 py-4 space-y-1 bg-rose-200 text-rose-950 border-t border-rose-300">
+							<p><strong>Die Farbe konnte nicht gespeichert werden.</strong></p>
+							<p x-text="colors.message"></p>
+						</div>
+					</template>
+					<template x-if="colors.status === 'saving'">
+                        <div class="px-6 py-4 space-y-1 bg-gray-100 text-gray-950 border-t border-gray-200 flex justify-between items-center">
+                            <p class="font-semibold">Speichert...</p>
+                            <x-icons.loader class="w-6 h-6 animate animate-spin" />
+                        </div>
+                    </template>
+					<template x-if="colors.status === 'saved'">
+						<div class="flex justify-between items-center px-6 py-4 space-y-1 bg-teal-50 text-teal-950 border-t border-teal-100">
+							<p><strong>Farbe gespeichert.</strong></p>
 							<x-icons.check class="w-6 h-6 flex-shrink-0 text-teal-500 rounded-full border-2 bg-teal-100 p-1 border-teal-500 stroke-[4px]" />
 						</div>
 					</template>

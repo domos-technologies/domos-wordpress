@@ -42,6 +42,8 @@ class SyncManager
 			return ['already_running' => true, 'run' => SyncRunStatus::get()];
 		}
 
+		$this->refreshBranding();
+
 		$ids = DOMOS::instance()->api->estateIds();
 
 		if ($ids === []) {
@@ -232,6 +234,19 @@ class SyncManager
 		$this->rebuildFilterOptions();
 
 		SyncRunStatus::finish($deleted);
+	}
+
+	/**
+	 * Loads immocore's brand colors again, so a color changed in immocore reaches the website with the next
+	 * sync. A failure keeps the stored colors: the colors must never stop a sync.
+	 */
+	protected function refreshBranding(): void
+	{
+		try {
+			DOMOS::instance()->storeBranding(DOMOS::instance()->api->whoami());
+		} catch (\Throwable $th) {
+			error_log('[domos-sync] Could not load the brand colors: '.$th->getMessage());
+		}
 	}
 
 	/**

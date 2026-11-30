@@ -57,6 +57,7 @@ class PortfolioShortcode
 			'immocoreUrl' => rtrim($immocoreUrl, '/'),
 			'estateUrl' => self::getEstateUrlTemplate($language),
 			'language' => $language,
+			'mapColor' => $domos->getMapColor(),
 			// The version busts browser and CDN caches after an update, like the exposé's enqueued script
 			'jsUrl' => add_query_arg('ver', DOMOS_CORE_VERSION, $domos->urlResolver->pluginUrl('public/js/estate.js')),
 			'cssUrl' => add_query_arg('ver', DOMOS_CORE_VERSION, $domos->urlResolver->pluginUrl('public/css/portfolio.css')),

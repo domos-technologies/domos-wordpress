@@ -2,13 +2,14 @@
 
 namespace Domos\Core;
 
+use Domos\Core\Support\ColorShades;
 use Domos\Core\Sync\DomosClient;
 use Domos\Core\Sync\SyncManager;
 use Domos\Core\Sync\SyncQueue;
 
 class DOMOS
 {
-	/** The plugin's primary color, until a theme changes it with the filter domos_primary_shades */
+	/** The plugin's primary color while immocore's brand colors are unknown and no own color is chosen */
 	public const DEFAULT_PRIMARY_SHADES = [
 		'50' => '#f4f7fb',
 		'100' => '#e9eff7',
@@ -108,9 +109,71 @@ class DOMOS
 	public function getPrimaryShades(): array
 	{
 		// Apply wordpress filter to allow overriding the colors
-		$colors = apply_filters('domos_primary_shades', self::DEFAULT_PRIMARY_SHADES);
+		$colors = apply_filters('domos_primary_shades', $this->getChosenShades());
 
 		return $colors;
+	}
+
+	/**
+	 * The shades of the color chosen in the settings (ColorOption): immocore's primary or secondary brand
+	 * color, or the website owner's own color. Falls back to immocore's primary color, and to
+	 * DEFAULT_PRIMARY_SHADES while immocore's brand colors are not loaded yet.
+	 *
+	 * @return array<string, string>
+	 */
+	public function getChosenShades(): array
+	{
+		$branding = $this->options->branding->get();
+		$primary = ColorShades::isComplete($branding['primary'] ?? null) ? $branding['primary'] : self::DEFAULT_PRIMARY_SHADES;
+		$customColor = $this->options->custom_color->get();
+
+		return match (ColorChoice::tryFrom((string) $this->options->color->get())) {
+			ColorChoice::Secondary => ColorShades::isComplete($branding['secondary'] ?? null) ? $branding['secondary'] : $primary,
+			ColorChoice::Custom => ColorShades::isHex($customColor) ? ColorShades::fromHex($customColor) : $primary,
+			default => $primary,
+		};
+	}
+
+	/**
+	 * The color for immocore's embedded map, so its markers and buttons match the list: empty for immocore's
+	 * primary color (the map's own), "secondary" for immocore's secondary color, otherwise shade 500 as a hex
+	 * color, from which immocore derives the other shades. A theme's domos_primary_shades counts, too.
+	 */
+	public function getMapColor(): string
+	{
+		$shades = $this->getPrimaryShades();
+		$branding = $this->options->branding->get();
+
+		if (ColorShades::isSame($shades, $branding['primary'] ?? null)) {
+			return '';
+		}
+
+		if (ColorShades::isSame($shades, $branding['secondary'] ?? null)) {
+			return 'secondary';
+		}
+
+		return ColorShades::isHex($shades['500'] ?? null) ? strtolower($shades['500']) : '';
+	}
+
+	/**
+	 * Stores immocore's brand colors from an answer of its WhoAmI API (DomosClient::whoami()). An answer
+	 * without complete colors, e.g. from an immocore before they were added, keeps the stored ones.
+	 *
+	 * @param array<string, mixed> $whoami
+	 */
+	public function storeBranding(array $whoami): void
+	{
+		$primary = $whoami['branding']['primary'] ?? null;
+		$secondary = $whoami['branding']['secondary'] ?? null;
+
+		if (! ColorShades::isComplete($primary) || ! ColorShades::isComplete($secondary)) {
+			return;
+		}
+
+		$this->options->branding->set([
+			'primary' => ColorShades::normalize($primary),
+			'secondary' => ColorShades::normalize($secondary),
+		]);
 	}
 
 	/**

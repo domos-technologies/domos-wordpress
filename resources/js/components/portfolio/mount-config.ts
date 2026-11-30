@@ -6,6 +6,7 @@
  *     data-immocore-url="https://kunde.immocore.com"
  *     data-estate-url="https://example.com/objekte/{slug}/"
  *     data-language="de"
+ *     data-map-color="#2e7d32"
  * ></div>
  */
 export type MountConfig = {
@@ -15,9 +16,14 @@ export type MountConfig = {
 	estateUrl: string | null;
 	/** Language of the website (two letters); null uses the portfolio language */
 	language: string | null;
+	/** Color of immocore's map: "secondary" or a hex color like "#2e7d32"; null keeps the map's own color */
+	mapColor: string | null;
 };
 
 const LANGUAGE = /^[a-z]{2}$/;
+
+/** The values immocore's map accepts as its color (ShowPortfolioMapRequest::COLOR_PATTERN) */
+const MAP_COLOR = /^(secondary|#[0-9a-f]{6})$/i;
 
 /** The http(s) URL without query, hash and trailing slash, or null for anything else */
 function parseBaseUrl(value: string | undefined): string | null {
@@ -44,10 +50,12 @@ export function readMountConfig(element: HTMLElement): MountConfig | null {
 
 	const estateUrl = element.dataset.estateUrl ?? '';
 	const language = element.dataset.language ?? '';
+	const mapColor = element.dataset.mapColor ?? '';
 
 	return {
 		immocoreUrl,
 		estateUrl: /^https?:\/\//.test(estateUrl) && estateUrl.includes('{slug}') ? estateUrl : null,
 		language: LANGUAGE.test(language) ? language : null,
+		mapColor: MAP_COLOR.test(mapColor) ? mapColor.toLowerCase() : null,
 	};
 }

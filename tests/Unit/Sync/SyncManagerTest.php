@@ -66,6 +66,32 @@ final class SyncManagerTest extends TestCase
 		self::assertSame(2, count($client->estateIdsResponse));
 	}
 
+	public function test_start_loads_the_brand_colors_of_immocore_again(): void
+	{
+		$client = Fixtures::bootDomos(['estate-1']);
+		$shades = array_fill_keys(['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'], '#22c55e');
+		$client->whoamiResponse = ['branding' => ['primary' => $shades, 'secondary' => $shades]];
+
+		(new SyncManager(new FakeSyncQueue))->start();
+
+		self::assertSame(['primary' => $shades, 'secondary' => $shades], WpState::instance()->options['domos_branding']);
+	}
+
+	public function test_start_syncs_even_when_the_brand_colors_cannot_be_loaded(): void
+	{
+		$queue = new FakeSyncQueue;
+		$client = Fixtures::bootDomos(['estate-1']);
+		$client->whoamiThrows = new CouldNotSync('timeout');
+		$errorLog = ini_set('error_log', '/dev/null');
+
+		$result = (new SyncManager($queue))->start();
+
+		ini_set('error_log', (string) $errorLog);
+		self::assertFalse($result['already_running']);
+		self::assertCount(1, $queue->queued);
+		self::assertArrayNotHasKey('domos_branding', WpState::instance()->options);
+	}
+
 	public function test_start_skips_language_values_that_are_not_language_codes(): void
 	{
 		$queue = new FakeSyncQueue;

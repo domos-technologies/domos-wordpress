@@ -5,6 +5,8 @@
 	'estateUrl',
 	/** @var string $language Language of the list and its exposé links */
 	'language',
+	/** @var string $mapColor Color of immocore's map (DOMOS::getMapColor()): empty, "secondary" or a hex color */
+	'mapColor' => '',
 	/** @var string $jsUrl */
 	'jsUrl',
 	/** @var string $cssUrl */
@@ -36,7 +38,7 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 	The portfolio list of immocore's page /objekte, see PortfolioShortcode and resources/js/components/portfolio.
 	It renders into a shadow root like the exposé, so the theme's styles and the list's never mix.
 --}}
-<div class="domos-portfolio">
+<div class="domos-portfolio" style="display: block; width: 100%;">
 	<template shadowrootmode="open">
 		<link rel="stylesheet" href="{{ $cssUrl }}" />
 
@@ -67,6 +69,7 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 			data-immocore-url="{{ $immocoreUrl }}"
 			data-estate-url="{{ $estateUrl }}"
 			data-language="{{ $language }}"
+			data-map-color="{{ $mapColor }}"
 		>
 			{{-- Until the options arrived; without them (immocore unreachable) the list leaves no empty space --}}
 			<div x-show="!options && !hasFailed" class="min-h-[24rem]" aria-busy="true"></div>

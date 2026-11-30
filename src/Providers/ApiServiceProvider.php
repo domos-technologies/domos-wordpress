@@ -2,11 +2,13 @@
 
 namespace Domos\Core\Providers;
 
+use Domos\Core\ColorChoice;
 use Domos\Core\DOMOS;
 use Domos\Core\Exceptions\CannotConnectToDomos;
 use Domos\Core\Exceptions\CouldNotSync;
 use Domos\Core\Exceptions\InvalidInquiry;
 use Domos\Core\Exceptions\PluginNotConfigured;
+use Domos\Core\Support\ColorShades;
 
 class ApiServiceProvider implements Provider
 {
@@ -70,6 +72,16 @@ class ApiServiceProvider implements Provider
                 },
                 'permission_callback' => function () {
                     // check if user can manage options
+                    return current_user_can('manage_options');
+                },
+            ]);
+
+			register_rest_route('domos/admin', '/save-color-settings', [
+                'methods' => 'POST',
+                'callback' => function (\WP_REST_Request $request) {
+					return $this->saveColorSettings($request->get_param('color'), $request->get_param('custom_color'));
+                },
+                'permission_callback' => function () {
                     return current_user_can('manage_options');
                 },
             ]);
@@ -182,6 +194,7 @@ class ApiServiceProvider implements Provider
 		try {
 			DOMOS::instance()->api->setHost($url);
 			$data = DOMOS::instance()->api->whoami();
+			DOMOS::instance()->storeBranding($data);
 
 			if (isset($data['customer']) && isset($data['customer']['name'])) {
 				$message = "Hallo, {$data['customer']['name']}!";
@@ -228,6 +241,39 @@ class ApiServiceProvider implements Provider
 				: 'Ein unbekannter Fehler ist aufgetreten.'
 			);
 		}
+	}
+
+	/**
+	 * Stores the color of the lists and exposé pages: immocore's primary or secondary brand color, or an own
+	 * hex color, which "custom" needs.
+	 *
+	 * @param mixed $color A value of ColorChoice.
+	 * @param mixed $customColor A hex color like "#2e7d32"; only checked and stored for "custom".
+	 */
+	protected function saveColorSettings($color, $customColor)
+	{
+		$choice = is_string($color) ? ColorChoice::tryFrom($color) : null;
+
+		if ($choice === null) {
+			return new \WP_Error('invalid_color', 'Bitte eine der angebotenen Farben wählen.', ['status' => 400]);
+		}
+
+		if ($choice === ColorChoice::Custom && ! ColorShades::isHex($customColor)) {
+			return new \WP_Error('invalid_custom_color', 'Die eigene Farbe muss ein Hex-Farbwert wie #2e7d32 sein.', ['status' => 400]);
+		}
+
+		$options = DOMOS::instance()->options;
+		$options->color->set($choice->value);
+
+		if ($choice === ColorChoice::Custom) {
+			$options->custom_color->set(strtolower($customColor));
+		}
+
+		return [
+			'success' => true,
+			'color' => $choice->value,
+			'custom_color' => $choice === ColorChoice::Custom ? strtolower($customColor) : $options->custom_color->fresh(),
+		];
 	}
 
 	protected function passInquiryToDomos(array $json)

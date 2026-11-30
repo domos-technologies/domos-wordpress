@@ -146,6 +146,7 @@ export function createPortfolioList() {
 				...mapQuery,
 				parent_origin: window.location.origin,
 				...(config.estateUrl ? { estate_url: config.estateUrl } : {}),
+				...(config.mapColor ? { color: config.mapColor } : {}),
 			})}`;
 			this.options = options;
 

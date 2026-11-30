@@ -11,7 +11,7 @@ $fontFamilies = \Domos\Core\DOMOS::instance()->getFontFamilyString();
 global $wp_styles;
 ?>
 
-<div class="domos-estate" id="domos-estate">
+<div class="domos-estate" id="domos-estate" style="display: block; width: 100%;">
 	<template shadowrootmode="open">
 		<div class="antialiase domos-expose-container domos-expose-shadow-root {{ $isUsingDarkMode ? 'dark' : '' }}">
 			<style>

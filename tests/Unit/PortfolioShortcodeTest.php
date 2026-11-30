@@ -66,7 +66,7 @@ final class PortfolioShortcodeTest extends TestCase
 	{
 		$html = PortfolioShortcode::render();
 
-		self::assertMatchesRegularExpression('/<div class="domos-portfolio">\s*<template shadowrootmode="open">/', $html);
+		self::assertMatchesRegularExpression('/<div class="domos-portfolio" style="display: block; width: 100%;">\s*<template shadowrootmode="open">/', $html);
 		self::assertLessThan(strpos($html, 'x-data="domosPortfolio"'), strpos($html, 'shadowrootmode="open"'));
 	}
 
@@ -169,6 +169,25 @@ final class PortfolioShortcodeTest extends TestCase
 		self::assertStringContainsString('--domos-portfolio-primary-600: 255 0 0;', $html);
 		self::assertStringContainsString('--domos-portfolio-primary-50: 0 255 0;', $html);
 		self::assertStringContainsString('--domos-portfolio-primary-500: 30 93 179;', $html);
+	}
+
+	public function test_the_list_and_its_map_take_the_own_color_from_the_settings(): void
+	{
+		WpState::instance()->options['domos_color'] = 'custom';
+		WpState::instance()->options['domos_custom_color'] = '#2e7d32';
+
+		$html = PortfolioShortcode::render();
+
+		self::assertStringContainsString('--domos-portfolio-primary-500: 46 125 50;', $html);
+		self::assertStringContainsString('data-map-color="#2e7d32"', $html);
+	}
+
+	public function test_the_map_keeps_its_own_color_with_the_primary_brand_color(): void
+	{
+		$shades = array_fill_keys(['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'], '#22c55e');
+		WpState::instance()->options['domos_branding'] = ['primary' => $shades, 'secondary' => $shades];
+
+		self::assertStringContainsString('data-map-color=""', PortfolioShortcode::render());
 	}
 
 	public function test_buttons_get_white_text_on_a_dark_primary_color(): void

@@ -82,7 +82,7 @@ Shortcode `[domos-list]` in eine beliebige Seite eingebettet werden.
 
 Der Shortcode `[domos-portfolio]` zeigt die Objektliste der immocore-Seite `/objekte` mit Suche, Ortsvorschlägen, Filtern und Karte. Die Kacheln und die Karte verlinken auf die Exposé-Seiten dieser Website. Die Liste übernimmt die Sprache der Website; mit `[domos-portfolio language="en"]` lässt sie sich festlegen. Ist diese Sprache in den Plugin-Einstellungen synchronisiert, öffnen die Links das Exposé ebenfalls in dieser Sprache (`?domos_language=en`).
 
-Farben und Schrift kommen wie beim Exposé aus den Filtern `domos_primary_shades` und `domos_font_families`. Die Liste liegt in einem Shadow Root, damit die Styles des Themes sie nicht verändern. Bringt das Theme ein eigenes Alpine 3 mit (`window.Alpine`), nutzt das Plugin dieses und startet kein zweites. Das Plugin meldet dort die Bausteine `slider`, `lottie` und `x-lightbox` an, die das Exposé aus immocore braucht. Ein Theme sollte keine eigenen Bausteine mit diesen Namen haben.
+Die Farbe wählt ihr in den Plugin-Einstellungen im Reiter „Darstellung“: Hauptfarbe oder Zweitfarbe aus immocore oder eine eigene Farbe. Sie gilt für Listen, Karte und Exposé. Die Farben aus immocore lädt das Plugin beim Speichern der API-Einstellungen und bei jedem Sync. Die Schrift kommt wie beim Exposé aus dem Filter `domos_font_families`. Der Filter `domos_primary_shades` überschreibt die gewählte Farbe. Die Liste liegt in einem Shadow Root, damit die Styles des Themes sie nicht verändern. Bringt das Theme ein eigenes Alpine 3 mit (`window.Alpine`), nutzt das Plugin dieses und startet kein zweites. Das Plugin meldet dort die Bausteine `slider`, `lottie` und `x-lightbox` an, die das Exposé aus immocore braucht. Ein Theme sollte keine eigenen Bausteine mit diesen Namen haben.
 
 Setze den Shortcode nur einmal pro Seite ein: Die Liste speichert ihre Filter in der Adresse der Seite, zwei Listen würden sich die Filter teilen.
 
@@ -240,7 +240,7 @@ Durch die Verwendung der `EstatePost`-Klasse kann das Immobiliendatenschema naht
 
 ### 1. `domos_primary_shades`
 
-Modifiziert die primären Farben, die im Plugin verwendet werden. Verwendet Farb-Paletten im [Tailwind-Format](https://tailwindcss.com/docs/customizing-colors#color-palette-reference).
+Modifiziert die primären Farben, die im Plugin verwendet werden. Verwendet Farb-Paletten im [Tailwind-Format](https://tailwindcss.com/docs/customizing-colors#color-palette-reference). Der Filter bekommt die Farbe aus dem Reiter „Darstellung“ der Einstellungen und überschreibt sie.
 
 **Standardwert:** Ein Array von Farbcodes für die Schattierungen 50 bis 950.
 

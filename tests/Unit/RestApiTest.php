@@ -58,6 +58,7 @@ final class RestApiTest extends TestCase
 			'sync' => ['domos/admin', '/sync', 'POST'],
 			'sync status' => ['domos/admin', '/sync-status', 'GET'],
 			'save api settings' => ['domos/admin', '/save-api-settings', 'POST'],
+			'save color settings' => ['domos/admin', '/save-color-settings', 'POST'],
 		];
 	}
 
@@ -305,6 +306,81 @@ final class RestApiTest extends TestCase
 		self::assertInstanceOf(WP_Error::class, $result);
 		self::assertSame('unknown', $result->get_error_code());
 		self::assertSame('Ein unbekannter Fehler ist aufgetreten.', $result->get_error_message());
+	}
+
+	public function test_save_api_settings_stores_the_brand_colors_from_whoami(): void
+	{
+		$callback = $this->routes['domos/admin/save-api-settings']['callback'];
+		$shades = array_fill_keys(['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'], '#22c55e');
+		$this->client->whoamiResponse = ['customer' => ['name' => 'Kunde'], 'branding' => ['primary' => $shades, 'secondary' => $shades]];
+
+		$callback(new WP_REST_Request(['url' => 'https://kunde.immocore.app', 'token' => null, 'languages' => []]));
+
+		self::assertSame(['primary' => $shades, 'secondary' => $shades], WpState::instance()->options['domos_branding']);
+	}
+
+	/**
+	 * @return array<string, array{0: string}>
+	 */
+	public static function brandColors(): array
+	{
+		return ['primary' => ['primary'], 'secondary' => ['secondary']];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('brandColors')]
+	public function test_save_color_settings_stores_a_brand_color(string $color): void
+	{
+		$result = $this->routes['domos/admin/save-color-settings']['callback'](new WP_REST_Request(['color' => $color]));
+
+		self::assertTrue($result['success']);
+		self::assertSame($color, WpState::instance()->options['domos_color']);
+	}
+
+	public function test_save_color_settings_stores_an_own_color_in_lower_case(): void
+	{
+		$result = $this->routes['domos/admin/save-color-settings']['callback'](new WP_REST_Request(['color' => 'custom', 'custom_color' => '#2E7D32']));
+
+		self::assertSame('#2e7d32', $result['custom_color']);
+		self::assertSame('custom', WpState::instance()->options['domos_color']);
+		self::assertSame('#2e7d32', WpState::instance()->options['domos_custom_color']);
+	}
+
+	public function test_save_color_settings_keeps_the_own_color_when_a_brand_color_is_chosen(): void
+	{
+		WpState::instance()->options['domos_custom_color'] = '#2e7d32';
+
+		$this->routes['domos/admin/save-color-settings']['callback'](new WP_REST_Request(['color' => 'primary', 'custom_color' => 'nonsense']));
+
+		self::assertSame('#2e7d32', WpState::instance()->options['domos_custom_color']);
+	}
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>, 1: string}>
+	 */
+	public static function invalidColorSettings(): array
+	{
+		return [
+			'no choice' => [[], 'invalid_color'],
+			'unknown choice' => [['color' => 'purple'], 'invalid_color'],
+			'choice as list' => [['color' => ['primary']], 'invalid_color'],
+			'own color missing' => [['color' => 'custom'], 'invalid_custom_color'],
+			'own color as name' => [['color' => 'custom', 'custom_color' => 'green'], 'invalid_custom_color'],
+			'own color with css' => [['color' => 'custom', 'custom_color' => '#2e7d32;}body{display:none'], 'invalid_custom_color'],
+		];
+	}
+
+	/**
+	 * @param array<string, mixed> $params
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('invalidColorSettings')]
+	public function test_save_color_settings_rejects_invalid_values_and_stores_nothing(array $params, string $code): void
+	{
+		$result = $this->routes['domos/admin/save-color-settings']['callback'](new WP_REST_Request($params));
+
+		self::assertInstanceOf(WP_Error::class, $result);
+		self::assertSame($code, $result->get_error_code());
+		self::assertArrayNotHasKey('domos_color', WpState::instance()->options);
+		self::assertArrayNotHasKey('domos_custom_color', WpState::instance()->options);
 	}
 
 	public function test_inquiry_route_forwards_the_payload_and_returns_the_response(): void

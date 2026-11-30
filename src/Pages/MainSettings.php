@@ -21,6 +21,10 @@ class MainSettings implements AdminPage, HasMenuItem
 	        'token' => $domos->options->token->get(),
 			'languages' => $domos->options->languages->get(),
 			'default_language' => $domos->options->default_language->get(),
+			'color' => $domos->options->color->get(),
+			'custom_color' => $domos->options->custom_color->get(),
+			'branding' => $domos->options->branding->get(),
+			'is_color_filtered' => has_filter('domos_primary_shades'),
         ])->render();
     }
 
