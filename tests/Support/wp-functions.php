@@ -408,6 +408,13 @@ function apply_filters(string $hook, mixed $value, mixed ...$args): mixed
 	return $value;
 }
 
+function do_action(string $hook, mixed ...$args): void
+{
+	foreach (WpState::instance()->actions[$hook] ?? [] as $callback) {
+		$callback(...$args);
+	}
+}
+
 function add_shortcode(string $tag, callable $callback): void
 {
 	WpState::instance()->shortcodes[$tag] = $callback;

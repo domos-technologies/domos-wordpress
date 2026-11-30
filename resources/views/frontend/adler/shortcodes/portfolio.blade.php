@@ -21,10 +21,15 @@
 
 <?php
 
+/*
+ * Classes with the prefix "immocore-portfolio" are stable names for custom styles through the action
+ * domos_portfolio_escape_hatch (see README). Keep them on their elements when the markup changes; the
+ * utility classes next to them may change at any time.
+ */
 $labelClass = 'mb-2 block text-sm font-medium text-gray-950';
-$inputClass = 'block w-full rounded border border-gray-300 bg-white px-3 py-2 text-base text-gray-950 shadow-sm outline-none transition placeholder:text-gray-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 sm:text-sm';
-$buttonClass = 'inline-flex items-center justify-center gap-1.5 rounded bg-brand-600 font-semibold text-brand-on shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-70';
-$secondaryButtonClass = 'inline-flex items-center justify-center gap-1.5 rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-950 shadow-sm transition-colors hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600';
+$inputClass = 'immocore-portfolio-field block w-full rounded border border-gray-300 bg-white px-3 py-2 text-base text-gray-950 shadow-sm outline-none transition placeholder:text-gray-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 sm:text-sm';
+$buttonClass = 'immocore-portfolio-button inline-flex items-center justify-center gap-1.5 rounded bg-brand-600 font-semibold text-brand-on shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-70';
+$secondaryButtonClass = 'immocore-portfolio-button-secondary inline-flex items-center justify-center gap-1.5 rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-950 shadow-sm transition-colors hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600';
 $selectClass = $inputClass . ' appearance-none bg-no-repeat pr-9';
 $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e\"); background-position: right 0.5rem center; background-size: 1.5em 1.5em;";
 
@@ -61,8 +66,11 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 			}
 		</style>
 
+		{{-- Custom styles and scripts inside the shadow root; after the list's own styles, so they win --}}
+		<?php do_action('domos_portfolio_escape_hatch'); ?>
+
 		<div
-			class="domos-portfolio-list relative text-base text-gray-950 antialiased"
+			part="immocore-portfolio" class="immocore-portfolio domos-portfolio-list relative text-base text-gray-950 antialiased"
 			x-data="domosPortfolio"
 			data-immocore-url="{{ $immocoreUrl }}"
 			data-estate-url="{{ $estateUrl }}"
@@ -78,7 +86,7 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 					{{-- Filter toolbar: stays visible while scrolling on large screens; on phones it would cover too much --}}
 					<div
 						x-ref="toolbar"
-						class="relative z-30 border-b border-gray-200 bg-white lg:sticky lg:top-0 lg:bg-white/90 lg:backdrop-blur-md"
+						part="immocore-portfolio-toolbar" class="immocore-portfolio-toolbar relative z-30 border-b border-gray-200 bg-white lg:sticky lg:top-0 lg:bg-white/90 lg:backdrop-blur-md"
 						x-bind:class="isExtraFiltersOpen && 'max-sm:z-50'"
 					>
 						<div class="flex flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:px-10">
@@ -109,7 +117,7 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 												x-on:keydown.down.prevent="movePlace(1)"
 												x-on:keydown.up.prevent="movePlace(-1)"
 												x-on:keydown.enter="pickActivePlace() && $event.preventDefault()"
-												@class([$inputClass, 'pl-10'])
+												part="immocore-portfolio-field" @class([$inputClass, 'pl-10'])
 											/>
 										</div>
 									</div>
@@ -119,7 +127,7 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 										<select
 											id="domos-portfolio-usage"
 											x-on:change="change({ usage: $event.target.value })"
-											@class([$selectClass])
+											part="immocore-portfolio-field" @class([$selectClass])
 											style="{{ $chevronStyle }}"
 										>
 											<option value="" x-text="t('filter-type-placeholder')"></option>
@@ -135,7 +143,7 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 											<select
 												id="domos-portfolio-offer-type"
 												x-on:change="change({ offerType: $event.target.value })"
-												@class([$selectClass])
+												part="immocore-portfolio-field" @class([$selectClass])
 												style="{{ $chevronStyle }}"
 											>
 												<option value="" x-text="t('filter-offer-type')"></option>
@@ -196,7 +204,7 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 									aria-controls="domos-portfolio-extra-filters"
 									x-bind:aria-expanded="isExtraFiltersOpen"
 									x-on:click="toggleExtraFilters()"
-									@class([$secondaryButtonClass, 'w-full max-sm:min-h-[2.75rem] lg:w-auto'])
+									part="immocore-portfolio-button-secondary" @class([$secondaryButtonClass, 'w-full max-sm:min-h-[2.75rem] lg:w-auto'])
 								>
 									<x-icons.portfolio.filters class="h-5 w-5 text-gray-400" />
 									<span x-text="t('more-filters')"></span>
@@ -244,7 +252,7 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 														inputmode="numeric"
 														x-bind:value="filters.{{ $amount['key'] }} ?? ''"
 														x-on:input="changeAmount('{{ $amount['key'] }}', $event.target.value)"
-														@class([$inputClass, 'rounded-r-none shadow-none'])
+														part="immocore-portfolio-field" @class([$inputClass, 'rounded-r-none shadow-none'])
 													/>
 													<span class="inline-flex items-center rounded-r border border-l-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500">{{ $amount['suffix'] }}</span>
 												</div>
@@ -259,7 +267,7 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 											<select
 												id="domos-portfolio-availability"
 												x-on:change="change({ availability: $event.target.value })"
-												@class([$selectClass])
+												part="immocore-portfolio-field" @class([$selectClass])
 												style="{{ $chevronStyle }}"
 											>
 												<option value="" x-text="t('all')" x-bind:selected="filters.availability === ''"></option>
@@ -274,7 +282,7 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 											<select
 												id="domos-portfolio-commission-free"
 												x-on:change="change({ commissionFree: $event.target.value })"
-												@class([$selectClass])
+												part="immocore-portfolio-field" @class([$selectClass])
 												style="{{ $chevronStyle }}"
 											>
 												<option value="" x-text="t('all')" x-bind:selected="filters.commissionFree === ''"></option>
@@ -286,7 +294,7 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 
 									<div class="mt-5 flex items-center justify-between gap-3 border-t border-gray-100 pt-4 max-sm:mt-0 max-sm:bg-white max-sm:px-5 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]">
 										<button type="button" class="text-sm font-semibold text-brand-600 hover:underline" x-on:click="resetExtraFilters()" x-text="t('reset-filters')"></button>
-										<button type="button" @class([$buttonClass, 'px-3 py-2 text-sm']) x-on:click="closeExtraFilters()" x-text="tc('show-results', total)"></button>
+										<button type="button" part="immocore-portfolio-button" @class([$buttonClass, 'px-3 py-2 text-sm']) x-on:click="closeExtraFilters()" x-text="tc('show-results', total)"></button>
 									</div>
 								</div>
 							</div>
@@ -342,8 +350,8 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 							<div x-show="result !== null" x-cloak>
 								<div class="mb-6 flex flex-wrap items-end justify-between gap-3">
 									<div>
-										<h2 x-show="options.list.heading !== ''" class="text-2xl font-semibold tracking-tight text-gray-900" x-text="options.list.heading"></h2>
-										<p class="mt-1 text-sm font-medium text-gray-500" x-bind:class="isLoading && 'opacity-50'" x-text="tc('result-count', total)"></p>
+										<h2 x-show="options.list.heading !== ''" part="immocore-portfolio-heading" class="immocore-portfolio-heading text-2xl font-semibold tracking-tight text-gray-900" x-text="options.list.heading"></h2>
+										<p part="immocore-portfolio-count" class="immocore-portfolio-count mt-1 text-sm font-medium text-gray-500" x-bind:class="isLoading && 'opacity-50'" x-text="tc('result-count', total)"></p>
 									</div>
 
 									<div x-show="total !== 0" class="w-full sm:w-60">
@@ -351,7 +359,7 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 										<select
 											id="domos-portfolio-sort"
 											x-on:change="change({ sort: $event.target.value || defaults.sort })"
-											@class([$selectClass])
+											part="immocore-portfolio-field" @class([$selectClass])
 											style="{{ $chevronStyle }}"
 										>
 											<template x-for="sort in options.filters.sorts" x-bind:key="sort.id">
@@ -372,7 +380,7 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 									<div x-show="hasMore" class="flex flex-col items-center gap-3 pt-12">
 										<div x-ref="endOfList" aria-hidden="true"></div>
 
-										<button type="button" @class([$buttonClass, 'px-4 py-2.5 text-sm']) x-on:click="loadMore()" x-bind:disabled="isLoading" x-text="t('load-more')"></button>
+										<button type="button" part="immocore-portfolio-button" @class([$buttonClass, 'px-4 py-2.5 text-sm']) x-on:click="loadMore()" x-bind:disabled="isLoading" x-text="t('load-more')"></button>
 
 										<p class="text-sm text-gray-500" x-text="t('shown-of-total', { shown: cards.length, total })"></p>
 									</div>
@@ -389,7 +397,7 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 						{{-- immocore's map in an iframe; it sticks right below the toolbar --}}
 						<aside
 							x-ref="mapPanel"
-							class="hidden lg:sticky lg:col-span-2 lg:block"
+							part="immocore-portfolio-map" class="immocore-portfolio-map hidden lg:sticky lg:col-span-2 lg:block"
 							x-bind:class="mobileView === 'map' && '!block'"
 							x-bind:style="mapStyle"
 						>
@@ -409,7 +417,7 @@ $chevronStyle = "background-image: url(\"data:image/svg+xml,%3csvg xmlns='http:/
 						class="fixed inset-x-0 bottom-6 z-40 flex justify-center transition-opacity lg:hidden"
 						x-bind:class="isPopupOpen && mobileView === 'map' && 'pointer-events-none opacity-0'"
 					>
-						<button type="button" @class([$buttonClass, 'rounded-full px-5 py-3 text-base shadow-xl']) x-on:click="toggleMobileView()">
+						<button type="button" part="immocore-portfolio-button" @class([$buttonClass, 'rounded-full px-5 py-3 text-base shadow-xl']) x-on:click="toggleMobileView()">
 							<span x-show="mobileView === 'list'" class="flex items-center gap-2">
 								<x-icons.portfolio.map class="h-5 w-5" />
 								<span x-text="t('show-map')"></span>

@@ -37,6 +37,7 @@
     - [`domos_frontend_language`](#9-domos_frontend_language)
     - [`domos_should_fallback_to_default_language_expose`](#10-domos_should_fallback_to_default_language_expose)
     - [`domos_reuse_trashed_posts`](#11-domos_reuse_trashed_posts)
+    - [`domos_portfolio_escape_hatch`](#12-domos_portfolio_escape_hatch)
     - [Vollständiges Beispiel](#vollst%C3%A4ndiges-beispiel)
 7. [Hinweise](#hinweise)
 
@@ -84,6 +85,49 @@ Farben und Schrift kommen wie beim Exposé aus den Filtern `domos_primary_shades
 Setze den Shortcode nur einmal pro Seite ein: Die Liste speichert ihre Filter in der Adresse der Seite, zwei Listen würden sich die Filter teilen.
 
 Die Liste zeigt Kacheln und Karte nebeneinander und braucht dafür die volle Breite der Seite. Block-Themes setzen den Seiteninhalt in eine schmale Spalte. Setze den Shortcode-Block deshalb in eine Gruppe mit der Ausrichtung „Volle Breite“. Die Seite darf nicht `/objekte/` heißen, denn diese Adresse gehört dem Archiv der Exposés.
+
+#### Eigenes Styling der Portfolio-Liste
+
+Die Liste liegt in einem Shadow DOM, deshalb erreicht das normale CSS des Themes sie nicht. Für eigene Anpassungen tragen die wichtigsten Elemente feste Namen. Sie bleiben über Updates hinweg erhalten. Die übrigen Klassen der Liste (Tailwind) können sich mit jeder Version ändern, nutze deshalb nur diese Namen:
+
+| Name (Klasse und Part) | Element |
+|---|---|
+| `immocore-portfolio` | die ganze Liste |
+| `immocore-portfolio-toolbar` | die Filterleiste oben |
+| `immocore-portfolio-field` | Suchfeld und Auswahlfelder |
+| `immocore-portfolio-button` | Hauptbuttons (z. B. „Karte“, „Exposé“, „Mehr laden“) |
+| `immocore-portfolio-button-secondary` | der Button „Weitere Filter“ |
+| `immocore-portfolio-heading` | die Überschrift der Liste |
+| `immocore-portfolio-count` | die Anzahl der gefundenen Objekte |
+| `immocore-portfolio-map` | die Karte |
+| `immocore-portfolio-tile` | eine Objektkachel |
+| `immocore-portfolio-tile-image` | das Bild der Kachel |
+| `immocore-portfolio-tile-city` | die Stadt über dem Titel |
+| `immocore-portfolio-tile-title` | der Titel der Kachel |
+| `immocore-portfolio-tile-facts` | die Kennzahlen (Fläche, Miete, Kaufpreis) |
+| `immocore-portfolio-badge` | die Plaketten auf dem Bild (freie Flächen, Zum Verkauf, Provisionsfrei) |
+
+Farben und Schrift stellst du besser über [`domos_primary_shades`](#1-domos_primary_shades) und [`domos_font_families`](#7-domos_font_families) ein; das gilt dann auch für das Exposé.
+
+Es gibt zwei Wege, die Liste anzupassen:
+
+**1. `::part()` im CSS des Themes (einfach).** Jedes Element oben trägt seinen Namen auch als `part`-Attribut. Damit lässt es sich direkt aus dem normalen CSS des Themes stylen (z. B. Customizer → „Zusätzliches CSS“ oder Child-Theme), ohne PHP:
+
+```css
+.domos-portfolio::part(immocore-portfolio-tile) {
+    /* Eckige Kacheln ohne Schatten */
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.domos-portfolio::part(immocore-portfolio-button):hover {
+    background: black;
+}
+```
+
+`::part()` erreicht nur das benannte Element selbst, nicht seine Kinder: `::part(immocore-portfolio-tile) h3` funktioniert nicht. Für den Titel nimmst du deshalb `::part(immocore-portfolio-tile-title)`.
+
+**2. Die Action [`domos_portfolio_escape_hatch`](#12-domos_portfolio_escape_hatch) (flexibel).** Sie fügt eigene `<style>`- und `<script>`-Tags innerhalb des Shadow DOMs ein. Dort funktioniert jeder CSS-Selektor; nutze die Namen oben als Klassen (`.immocore-portfolio-tile h3`).
 
 ### Einfache Objektliste (`[domos-list]`, veraltet)
 
@@ -432,6 +476,38 @@ Sollte ein veröffentlichter Post und ein Post im Papierkorb die gleiche immocor
 **Anwendung:**
 ```php
 add_filter('domos_reuse_trashed_posts', fn () => false);
+```
+
+### 12. `domos_portfolio_escape_hatch`
+
+> [!TIP]
+> Dies ist kein Filter via `add_filter()`, sondern eine "Action" via `add_action()`.
+
+Wie [`domos_estate_escape_hatch`](#8-domos_estate_escape_hatch), aber für die Portfolio-Liste (`[domos-portfolio]`). Die Liste liegt in einem Shadow DOM, deshalb erreicht das CSS des Themes sie nicht. Was diese Action ausgibt, landet innerhalb des Shadow DOMs nach den Styles der Liste, sodass eigene `<style>`- und `<script>`-Tags dort wirken.
+
+Welche Klassennamen dafür feststehen, steht unter [Eigenes Styling der Portfolio-Liste](#eigenes-styling-der-portfolio-liste).
+
+> [!WARNING]
+> Die Farben und die Schrift stellst du besser über [`domos_primary_shades`](#1-domos_primary_shades) und [`domos_font_families`](#7-domos_font_families) ein; das gilt dann auch für das Exposé.
+
+**Anwendung:**
+
+```php
+add_action('domos_portfolio_escape_hatch', function () {
+    echo <<<'HTML'
+    <style>
+        .immocore-portfolio-tile {
+            /* Eckige Kacheln ohne Schatten */
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .immocore-portfolio-tile-title {
+            font-size: 1.25rem;
+        }
+    </style>
+    HTML;
+});
 ```
 
 ### Vollständiges Beispiel

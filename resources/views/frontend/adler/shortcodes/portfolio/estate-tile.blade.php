@@ -4,12 +4,12 @@
 	opens the free areas over photo and facts and shows the estate on the map.
 --}}
 <article
-	class="group relative flex flex-col overflow-hidden rounded border border-gray-200 bg-white shadow-sm transition duration-500 ease-out hover:-translate-y-1 hover:shadow-lg"
+	part="immocore-portfolio-tile" class="immocore-portfolio-tile group relative flex flex-col overflow-hidden rounded border border-gray-200 bg-white shadow-sm transition duration-500 ease-out hover:-translate-y-1 hover:shadow-lg"
 	x-data="domosPortfolioFreeAreas"
 	x-on:keydown.escape="isOpen = false"
 >
 	<div class="relative flex flex-1 flex-col">
-		<div class="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
+		<div part="immocore-portfolio-tile-image" class="immocore-portfolio-tile-image relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
 			<template x-if="card.image">
 				<img
 					x-bind:src="card.image.src"
@@ -28,27 +28,27 @@
 			<div x-show="card.free_rentable_count !== 0 || card.is_for_sale" class="absolute left-2 top-2 flex flex-wrap gap-1 pr-2">
 				<span
 					x-show="card.free_rentable_count !== 0"
-					class="rounded-full bg-green-600/90 px-2 py-0.5 text-xs font-semibold text-white shadow backdrop-blur-sm"
+					part="immocore-portfolio-badge" class="immocore-portfolio-badge rounded-full bg-green-600/90 px-2 py-0.5 text-xs font-semibold text-white shadow backdrop-blur-sm"
 					x-text="tc('tile.free-rentables', card.free_rentable_count)"
 				></span>
 				<span
 					x-show="card.is_for_sale"
-					class="rounded-full bg-gray-900/90 px-2 py-0.5 text-xs font-semibold text-white shadow backdrop-blur-sm"
+					part="immocore-portfolio-badge" class="immocore-portfolio-badge rounded-full bg-gray-900/90 px-2 py-0.5 text-xs font-semibold text-white shadow backdrop-blur-sm"
 					x-text="t('tile.for-sale')"
 				></span>
 			</div>
 
 			<span
 				x-show="card.is_commission_free"
-				class="absolute bottom-2 right-2 rounded-full bg-brand-600/90 px-2 py-0.5 text-xs font-semibold text-brand-on shadow backdrop-blur-sm"
+				part="immocore-portfolio-badge" class="immocore-portfolio-badge absolute bottom-2 right-2 rounded-full bg-brand-600/90 px-2 py-0.5 text-xs font-semibold text-brand-on shadow backdrop-blur-sm"
 				x-text="t('filter-commission-free')"
 			></span>
 		</div>
 
 		<div class="flex flex-1 flex-col gap-2.5 p-4">
 			<div class="min-w-0">
-				<p x-show="card.city" class="truncate text-xs font-semibold uppercase tracking-wider text-gray-500" x-text="card.city"></p>
-				<h3 class="line-clamp-2 text-base font-semibold leading-snug text-gray-900">
+				<p x-show="card.city" part="immocore-portfolio-tile-city" class="immocore-portfolio-tile-city truncate text-xs font-semibold uppercase tracking-wider text-gray-500" x-text="card.city"></p>
+				<h3 part="immocore-portfolio-tile-title" class="immocore-portfolio-tile-title line-clamp-2 text-base font-semibold leading-snug text-gray-900">
 					<a x-bind:href="card.url" class="outline-none after:absolute after:inset-0" x-text="card.name"></a>
 				</h3>
 			</div>
@@ -70,7 +70,7 @@
 
 			<dl
 				x-show="card.free_area !== null || (card.free_rentable_count !== 0 && (card.rent_per_m2_from !== null || card.is_rent_on_request)) || card.is_for_sale"
-				class="space-y-1 border-t border-gray-100 pt-2 text-sm"
+				part="immocore-portfolio-tile-facts" class="immocore-portfolio-tile-facts space-y-1 border-t border-gray-100 pt-2 text-sm"
 			>
 				<div x-show="card.free_area !== null" class="flex items-baseline justify-between gap-2">
 					<dt class="text-gray-500" x-text="t('tile.free-area')"></dt>
@@ -165,7 +165,7 @@
 			<button
 				x-show="card.has_map_position"
 				type="button"
-				@class([$buttonClass, 'shrink-0 px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-[2.75rem] [@media(pointer:coarse)]:px-4'])
+				part="immocore-portfolio-button" @class([$buttonClass, 'shrink-0 px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-[2.75rem] [@media(pointer:coarse)]:px-4'])
 				x-bind:aria-label="t('tile.show-on-map')"
 				x-bind:title="t('tile.show-on-map')"
 				x-on:click="showOnMap(card.id)"
@@ -176,7 +176,7 @@
 
 			<a
 				x-bind:href="card.url"
-				@class([$buttonClass, 'shrink-0 px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-[2.75rem] [@media(pointer:coarse)]:px-4'])
+				part="immocore-portfolio-button" @class([$buttonClass, 'shrink-0 px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-[2.75rem] [@media(pointer:coarse)]:px-4'])
 			>
 				<x-icons.portfolio.expose class="h-4 w-4" />
 				<span x-text="t('tile.expose')"></span>

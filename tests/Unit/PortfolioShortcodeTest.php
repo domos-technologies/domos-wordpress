@@ -245,6 +245,41 @@ final class PortfolioShortcodeTest extends TestCase
 		self::assertSame(PortfolioShortcode::renderUsageIcons(), $icons);
 	}
 
+	public function test_the_escape_hatch_prints_custom_styles_inside_the_shadow_root_after_the_lists_own(): void
+	{
+		add_action('domos_portfolio_escape_hatch', function (): void {
+			echo '<style>.immocore-portfolio-tile { border-radius: 0; }</style>';
+		});
+
+		$html = PortfolioShortcode::render();
+		$custom = strpos($html, '.immocore-portfolio-tile { border-radius: 0; }');
+
+		self::assertNotFalse($custom);
+		self::assertGreaterThan(strpos($html, 'shadowrootmode="open"'), $custom);
+		self::assertGreaterThan(strpos($html, '</style>'), $custom);
+		self::assertLessThan(strpos($html, '</template>'), $custom);
+	}
+
+	/**
+	 * The documented names for custom styles, as classes for the escape hatch and as parts for ::part() in
+	 * the theme's CSS; renaming or dropping one breaks the styles of customers.
+	 */
+	public function test_the_documented_stable_names_are_in_the_markup_as_classes_and_parts(): void
+	{
+		$html = PortfolioShortcode::render();
+
+		foreach ([
+			'immocore-portfolio', 'immocore-portfolio-toolbar', 'immocore-portfolio-field', 'immocore-portfolio-button',
+			'immocore-portfolio-button-secondary', 'immocore-portfolio-heading', 'immocore-portfolio-count',
+			'immocore-portfolio-map', 'immocore-portfolio-tile', 'immocore-portfolio-tile-image',
+			'immocore-portfolio-tile-city', 'immocore-portfolio-tile-title', 'immocore-portfolio-tile-facts',
+			'immocore-portfolio-badge',
+		] as $class) {
+			self::assertMatchesRegularExpression('/class="([^"]* )?' . preg_quote($class, '/') . '( [^"]*)?"/', $html, $class);
+			self::assertStringContainsString('part="' . $class . '"', $html, $class);
+		}
+	}
+
 	public function test_it_prints_nothing_without_the_immocore_address(): void
 	{
 		WpState::reset();
