@@ -23,6 +23,12 @@ class DOMOS
 		'950' => '#091c36',
 	];
 
+	/**
+	 * Query parameter of an exposé link that picks the exposé's language. Prefixed, because WPML and Polylang
+	 * use "lang" themselves.
+	 */
+	public const EXPOSE_LANGUAGE_PARAMETER = 'domos_language';
+
     protected ?string $url;
 
 	public DomosClient $api;
@@ -57,6 +63,35 @@ class DOMOS
 		$language = $this->options->default_language->get();
 
 		return apply_filters('domos_frontend_language', $language);
+	}
+
+	/**
+	 * The language of an exposé page: the language in the query parameter EXPOSE_LANGUAGE_PARAMETER when this
+	 * website syncs that language (a link from [domos-portfolio language="en"] carries it), otherwise the
+	 * frontend language.
+	 */
+	public function getExposeLanguage(): string
+	{
+		$requested = $_GET[self::EXPOSE_LANGUAGE_PARAMETER] ?? null;
+
+		if (is_string($requested) && in_array($requested, $this->getSyncedLanguages(), true)) {
+			return $requested;
+		}
+
+		return $this->getFrontendLanguage();
+	}
+
+	/**
+	 * The languages whose estate data this website syncs: the default language and the additional ones.
+	 *
+	 * @return string[]
+	 */
+	public function getSyncedLanguages(): array
+	{
+		return array_values(array_unique([
+			$this->options->default_language->get(),
+			...$this->options->languages->get(),
+		]));
 	}
 
 	/**

@@ -1,7 +1,7 @@
 <?php
     global $post;
 	$instance = \Domos\Core\DOMOS::instance();
-	$language = $instance->getFrontendLanguage();
+	$language = $instance->getExposeLanguage();
 	$shouldFallbackToDefaultLanguageExpose = $instance->shouldFallbackToDefaultLanguageExpose();
 
     $estatePost = \Domos\Core\EstatePost::fromPost($post, language: $language);
