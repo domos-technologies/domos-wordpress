@@ -407,3 +407,54 @@ function apply_filters(string $hook, mixed $value, mixed ...$args): mixed
 
 	return $value;
 }
+
+function add_shortcode(string $tag, callable $callback): void
+{
+	WpState::instance()->shortcodes[$tag] = $callback;
+}
+
+/**
+ * @param array<string, mixed> $pairs
+ * @param array<string, mixed> $atts
+ * @return array<string, mixed>
+ */
+function shortcode_atts(array $pairs, array $atts, string $shortcode = ''): array
+{
+	$result = [];
+
+	foreach ($pairs as $name => $default) {
+		$result[$name] = array_key_exists($name, $atts) ? $atts[$name] : $default;
+	}
+
+	return $result;
+}
+
+function esc_attr(string $text): string
+{
+	return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+}
+
+function esc_url(string $url): string
+{
+	return htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+}
+
+function home_url(string $path = ''): string
+{
+	return rtrim(WpState::instance()->homeUrl, '/') . '/' . ltrim($path, '/');
+}
+
+function user_trailingslashit(string $url): string
+{
+	return str_ends_with((string) get_option('permalink_structure'), '/') ? rtrim($url, '/') . '/' : rtrim($url, '/');
+}
+
+function add_query_arg(string $key, string $value, string $url): string
+{
+	return $url . (str_contains($url, '?') ? '&' : '?') . $key . '=' . $value;
+}
+
+function get_site_url(int|string|null $blog_id = null, string $path = ''): string
+{
+	return rtrim(WpState::instance()->homeUrl, '/') . ($path !== '' ? '/' . ltrim($path, '/') : '');
+}

@@ -57,3 +57,4 @@ ini_set('error_log', '/dev/null');
 
 require __DIR__.'/Support/wp-functions.php';
 require __DIR__.'/Support/wp-classes.php';
+require __DIR__.'/Support/app-function.php';

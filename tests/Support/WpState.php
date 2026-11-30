@@ -81,6 +81,11 @@ class WpState
 	/** @var (callable(bool): void)|null Called on every flush_rewrite_rules(), with the $hard flag. */
 	public $onRewriteRuleFlush = null;
 
+	/** @var array<string, callable> Registered shortcodes by tag */
+	public array $shortcodes = [];
+
+	public string $homeUrl = 'https://example.com';
+
 	public int $nextPostId = 100;
 
 	public static function instance(): self

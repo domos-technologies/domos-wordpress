@@ -14,6 +14,9 @@ class EstatePost
 {
 	public const POST_TYPE = "domos_estate";
 
+	/** URL base of the exposé pages, e.g. /objekte/<slug>/ */
+	public const REWRITE_SLUG = "objekte";
+
 	public ?WP_Post $post = null;
 	public ?string $id = null;
 	public string $domosID;
@@ -339,7 +342,7 @@ class EstatePost
 			"public" => true,
 			"has_archive" => true,
 			"rewrite" => [
-				"slug" => "objekte",
+				"slug" => self::REWRITE_SLUG,
 				"with_front" => false,
 				"pages" => true,
 			],

@@ -31,6 +31,7 @@
 /postcss.config.js
 /tailwind.config.js
 /frontend.tailwind.config.js
+/portfolio.tailwind.config.js
 /playwright.config.ts
 /tsconfig.json
 
@@ -66,3 +67,6 @@
 /plugin
 /domos-core.zip
 /domos-core-*.zip
+
+# JavaScript unit tests next to the sources (run with `bun test`)
+*.test.ts

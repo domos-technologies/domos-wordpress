@@ -1,0 +1,6 @@
+/* The list of [domos-portfolio], linked inside its shadow root only (see portfolio.tailwind.config.js) */
+@config "../../portfolio.tailwind.config.js";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

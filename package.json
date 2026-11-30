@@ -13,14 +13,16 @@
     "package:prune": "rm -rf ./plugin/domos-core/vendor/bin",
     "package:zip": "cd ./plugin && zip -qr ../domos-core.zip ./domos-core",
     "test": "phpunit",
-    "build": "NODE_ENV=production concurrently \"bun run js\" \"bun run admin\" \"bun run frontend\"",
-    "dev": "concurrently \"bun run js:watch\" \"bun run admin:watch\" \"bun run frontend:watch\"",
+    "build": "NODE_ENV=production concurrently \"bun run js\" \"bun run admin\" \"bun run frontend\" \"bun run portfolio\"",
+    "dev": "concurrently \"bun run js:watch\" \"bun run admin:watch\" \"bun run frontend:watch\" \"bun run portfolio:watch\"",
     "js": "bun resources/js/build.mjs",
     "js:watch": "bun resources/js/build.mjs --dev",
     "admin:watch": "postcss ./resources/css/admin.css -o ./public/css/admin.css --watch",
     "admin": "postcss ./resources/css/admin.css -o ./public/css/admin.css",
     "frontend:watch": "postcss ./resources/css/frontend.css -o ./public/css/frontend.css --watch",
     "frontend": "postcss ./resources/css/frontend.css -o ./public/css/frontend.css",
+    "portfolio:watch": "postcss ./resources/css/portfolio.css -o ./public/css/portfolio.css --watch",
+    "portfolio": "postcss ./resources/css/portfolio.css -o ./public/css/portfolio.css",
     "release": "bash ./release.sh"
   },
   "devDependencies": {

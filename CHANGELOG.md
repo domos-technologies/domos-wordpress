@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.7.0
+- added: the shortcode `[domos-portfolio]` shows the estate list of the immocore portfolio on the website, with search and place suggestions (several places can be picked), usage, rent/buy, more filters, sort order, the estate tiles with their free areas, and immocore's map in an iframe.
+- added: tiles, free areas and map popups of `[domos-portfolio]` link to the exposé pages of this website.
+- added: `[domos-portfolio]` keeps its filters in the page address, so a filtered list can be bookmarked or shared, and it is still filtered when a visitor comes back from an exposé.
+- added: `[domos-portfolio]` takes the website's colors (`domos_primary_shades`), fonts (`domos_font_families`) and language (`domos_frontend_language`, or the attribute `language`, e.g. `[domos-portfolio language="en"]`). It renders into a shadow root with its own stylesheet `public/css/portfolio.css`, so the theme's styles do not change it and it does not change the theme.
+- added: `[domos-portfolio]` needs immocore with the search API v3. One list per page.
+- changed: when the theme brings its own Alpine 3 (`window.Alpine`), the plugin uses it for the exposé and the portfolio list instead of starting a second Alpine, which initialized the theme's Alpine components twice. Without one (or next to an Alpine 2), the plugin starts its own, as before.
+- unchanged: `[domos-list]`, `public/css/frontend.css` and `public/css/admin.css` are the same as in 3.6.0.
+
 ## 3.6.0
 - fix: the sync no longer inherits another plugin's copy of the background processing library. That library declares `WP_Background_Process` in the global namespace, and PHP resolves a parent class to whichever copy was declared first, so a plugin loading before ours (Starter Templates, Elementor, WP Rocket and others bundle one) won the name and `SyncQueue` inherited a version without `is_active()`. Every sync on such a site failed with `Call to undefined method Domos\Core\Sync\SyncQueue::is_active()` before it queued anything. The library is now bundled under our own prefix (`DOMOS_WP_Background_Process`, built by Strauss) and loaded from `src/Dependencies/`; a unit test fails if `SyncQueue` ever extends the library's global class again.
 - fix: a stalled sync no longer blocks the next one. A run that has not reported progress for 15 minutes is cleared before the queue is asked whether it is busy, because a worker that died leaves its batch behind and that batch made every later attempt answer "already running", leaving the site unsyncable until options were edited by hand. The admin screen reports a hanging run.
