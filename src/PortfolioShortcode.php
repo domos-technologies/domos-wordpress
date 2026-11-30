@@ -55,10 +55,11 @@ class PortfolioShortcode
 
 		return view('frontend.adler.shortcodes.portfolio', [
 			'immocoreUrl' => rtrim($immocoreUrl, '/'),
-			'estateUrl' => self::getEstateUrlTemplate(),
+			'estateUrl' => self::getEstateUrlTemplate($language),
 			'language' => $language,
-			'jsUrl' => $domos->urlResolver->pluginUrl('public/js/estate.js'),
-			'cssUrl' => $domos->urlResolver->pluginUrl('public/css/portfolio.css'),
+			// The version busts browser and CDN caches after an update, like the exposé's enqueued script
+			'jsUrl' => add_query_arg('ver', DOMOS_CORE_VERSION, $domos->urlResolver->pluginUrl('public/js/estate.js')),
+			'cssUrl' => add_query_arg('ver', DOMOS_CORE_VERSION, $domos->urlResolver->pluginUrl('public/css/portfolio.css')),
 			'primaryChannels' => self::formatPrimaryChannels($primaryShades),
 			'onPrimaryChannels' => self::getTextChannelsOn($primaryShades['600'] ?? DOMOS::DEFAULT_PRIMARY_SHADES['600']),
 			'fontFamilies' => $domos->getFontFamilyString(),
@@ -69,14 +70,27 @@ class PortfolioShortcode
 	/**
 	 * The link to an exposé page of this website, with SLUG_PLACEHOLDER for the estate: /objekte/{slug}/
 	 * with pretty permalinks, ?domos_estate={slug} without.
+	 *
+	 * A list in another language than the frontend language links to the exposé in its language with
+	 * DOMOS::EXPOSE_LANGUAGE_PARAMETER, when this website syncs that language (the exposé honours no other).
 	 */
-	public static function getEstateUrlTemplate(): string
+	public static function getEstateUrlTemplate(?string $language = null): string
 	{
-		if (get_option('permalink_structure')) {
-			return home_url(user_trailingslashit(EstatePost::REWRITE_SLUG . '/' . self::SLUG_PLACEHOLDER));
+		$domos = DOMOS::instance();
+
+		$url = get_option('permalink_structure')
+			? home_url(user_trailingslashit(EstatePost::REWRITE_SLUG . '/' . self::SLUG_PLACEHOLDER))
+			: add_query_arg(EstatePost::POST_TYPE, self::SLUG_PLACEHOLDER, home_url('/'));
+
+		if (
+			$language !== null
+			&& $language !== $domos->getFrontendLanguage()
+			&& in_array($language, $domos->getSyncedLanguages(), true)
+		) {
+			return add_query_arg(DOMOS::EXPOSE_LANGUAGE_PARAMETER, $language, $url);
 		}
 
-		return add_query_arg(EstatePost::POST_TYPE, self::SLUG_PLACEHOLDER, home_url('/'));
+		return $url;
 	}
 
 	/**

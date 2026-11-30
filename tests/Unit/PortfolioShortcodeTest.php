@@ -57,8 +57,8 @@ final class PortfolioShortcodeTest extends TestCase
 	{
 		$html = PortfolioShortcode::render();
 
-		self::assertStringContainsString('<script src="https://example.test/wp-content/plugins/domos-core/public/js/estate.js" defer type="module"></script>', $html);
-		self::assertStringContainsString('<link rel="stylesheet" href="https://example.test/wp-content/plugins/domos-core/public/css/portfolio.css" />', $html);
+		self::assertStringContainsString('<script src="https://example.test/wp-content/plugins/domos-core/public/js/estate.js?ver=' . DOMOS_CORE_VERSION . '" defer type="module"></script>', $html);
+		self::assertStringContainsString('<link rel="stylesheet" href="https://example.test/wp-content/plugins/domos-core/public/css/portfolio.css?ver=' . DOMOS_CORE_VERSION . '" />', $html);
 		self::assertDoesNotMatchRegularExpression('/<(script|link)[^>]+kunde\.immocore\.app/', $html);
 	}
 
@@ -92,6 +92,35 @@ final class PortfolioShortcodeTest extends TestCase
 	public function test_the_language_attribute_overrides_the_frontend_language(): void
 	{
 		self::assertStringContainsString('data-language="en"', PortfolioShortcode::render(['language' => 'en']));
+	}
+
+	public function test_a_list_in_a_synced_other_language_links_to_the_expose_in_that_language(): void
+	{
+		WpState::instance()->options['immocore_languages'] = ['en'];
+
+		self::assertStringContainsString(
+			'data-estate-url="https://example.com/objekte/{slug}/?domos_language=en"',
+			PortfolioShortcode::render(['language' => 'en']),
+		);
+	}
+
+	public function test_without_pretty_permalinks_the_expose_language_follows_the_estate_query(): void
+	{
+		WpState::instance()->options['immocore_languages'] = ['en'];
+		WpState::instance()->options['permalink_structure'] = '';
+
+		self::assertSame(
+			'https://example.com/?domos_estate={slug}&domos_language=en',
+			PortfolioShortcode::getEstateUrlTemplate('en'),
+		);
+	}
+
+	public function test_the_expose_link_has_no_language_for_the_frontend_language_or_a_language_that_is_not_synced(): void
+	{
+		WpState::instance()->options['immocore_languages'] = ['en'];
+
+		self::assertSame('https://example.com/objekte/{slug}/', PortfolioShortcode::getEstateUrlTemplate('de'));
+		self::assertSame('https://example.com/objekte/{slug}/', PortfolioShortcode::getEstateUrlTemplate('fr'));
 	}
 
 	public function test_a_theme_can_change_the_language_through_the_documented_filter(): void

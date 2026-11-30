@@ -3,6 +3,8 @@
 ## 3.7.0
 - added: the shortcode `[domos-portfolio]` shows the estate list of the immocore portfolio on the website, with search and place suggestions (several places can be picked), usage, rent/buy, more filters, sort order, the estate tiles with their free areas, and immocore's map in an iframe.
 - added: tiles, free areas and map popups of `[domos-portfolio]` link to the exposé pages of this website.
+- added: a `[domos-portfolio]` list in another language than the website's links to the exposé in that language (`?domos_language=en`). An exposé page honours `domos_language` only for a language the plugin syncs.
+- added: `[domos-portfolio]` loads its script and stylesheet with `?ver=` and the plugin version, so caches do not serve the old files after an update.
 - added: `[domos-portfolio]` keeps its filters in the page address, so a filtered list can be bookmarked or shared, and it is still filtered when a visitor comes back from an exposé.
 - added: `[domos-portfolio]` takes the website's colors (`domos_primary_shades`), fonts (`domos_font_families`) and language (`domos_frontend_language`, or the attribute `language`, e.g. `[domos-portfolio language="en"]`). It renders into a shadow root with its own stylesheet `public/css/portfolio.css`, so the theme's styles do not change it and it does not change the theme.
 - added: `[domos-portfolio]` needs immocore with the search API v3. One list per page.

@@ -80,7 +80,7 @@ Shortcode `[domos-list]` in eine beliebige Seite eingebettet werden.
 
 ### Portfolio-Liste wie in immocore
 
-Der Shortcode `[domos-portfolio]` zeigt die Objektliste der immocore-Seite `/objekte` mit Suche, Ortsvorschlägen, Filtern und Karte. Die Kacheln und die Karte verlinken auf die Exposé-Seiten dieser Website. Die Liste übernimmt die Sprache der Website; mit `[domos-portfolio language="en"]` lässt sie sich festlegen.
+Der Shortcode `[domos-portfolio]` zeigt die Objektliste der immocore-Seite `/objekte` mit Suche, Ortsvorschlägen, Filtern und Karte. Die Kacheln und die Karte verlinken auf die Exposé-Seiten dieser Website. Die Liste übernimmt die Sprache der Website; mit `[domos-portfolio language="en"]` lässt sie sich festlegen. Ist diese Sprache in den Plugin-Einstellungen synchronisiert, öffnen die Links das Exposé ebenfalls in dieser Sprache (`?domos_language=en`).
 
 Farben und Schrift kommen wie beim Exposé aus den Filtern `domos_primary_shades` und `domos_font_families`. Die Liste liegt in einem Shadow Root, damit die Styles des Themes sie nicht verändern. Bringt das Theme ein eigenes Alpine 3 mit (`window.Alpine`), nutzt das Plugin dieses und startet kein zweites. Das Plugin meldet dort die Bausteine `slider`, `lottie` und `x-lightbox` an, die das Exposé aus immocore braucht. Ein Theme sollte keine eigenen Bausteine mit diesen Namen haben.
 
