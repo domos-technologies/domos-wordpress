@@ -13,7 +13,8 @@ use Throwable;
  * Built like [domos-list]: a Blade view of the plugin (frontend/adler/shortcodes/portfolio) with an Alpine
  * component (resources/js/components/portfolio), which loads the filter choices, texts and estates from
  * immocore's search API v3. The map is immocore's map in an iframe. Like the exposé, the list renders into
- * a shadow root with the plugin's styles, colors and fonts. The older shortcode [domos-list] stays as it is.
+ * a shadow root with the plugin's styles, colors and fonts. This is the recommended shortcode; the older
+ * [domos-list] is deprecated and will be removed in a future version.
  *
  * Attributes:
  * - language: language of the list and its exposé links, e.g. "en"; defaults to the frontend language.

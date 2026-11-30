@@ -17,9 +17,10 @@ class FrontendServiceProvider implements Provider
 
         add_action('wp_enqueue_scripts', [$this, 'enqueueScripts'], 100);
 
+		// Deprecated in favour of [domos-portfolio]; still registered for existing pages until it is removed
 		add_shortcode('domos-list', [$this, 'renderListShortcode']);
 
-		// The portfolio list of immocore's page /objekte, see PortfolioShortcode
+		// The portfolio list of immocore's page /objekte, the recommended shortcode, see PortfolioShortcode
 		add_shortcode(PortfolioShortcode::TAG, [PortfolioShortcode::class, 'render']);
     }
 
@@ -72,6 +73,9 @@ class FrontendServiceProvider implements Provider
 		]);
     }
 
+	/**
+	 * @deprecated 3.7.0 [domos-list] is replaced by [domos-portfolio] (PortfolioShortcode) and will be removed in a future version.
+	 */
 	public function renderListShortcode()
 	{
 		$domos = DOMOS::instance();

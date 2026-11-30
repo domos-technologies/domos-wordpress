@@ -52,7 +52,7 @@ Im Q1 2025 haben wir uns zu "immocore" umbenannt, und wir tauschen die Bezeichnu
 1. Lade das Plugin in das Verzeichnis `/wp-content/plugins/` hoch
 2. Aktiviere das Plugin "domos Core" im Menü 'Plugins' in WordPress
 3. Konfiguriere das Plugin im Menü 'domos', indem du die URL zu deiner immocore-Instanz angibst
-4. Füge den Shortcode `[domos-list]` in eine Seite ein, um eine Liste der Objekte anzuzeigen
+4. Füge den Shortcode `[domos-portfolio]` in eine Seite ein, um die Objektliste mit Suche, Filtern und Karte anzuzeigen (siehe [Einbettung der Objektsuche/-karte](#einbettung-der-objektsuche-karte))
 5. Syncronisiere die Objekte im Menü 'domos'
 6. Fertig! Die Objekte werden nun regelmäßig synchronisiert
 
@@ -73,50 +73,9 @@ Um die Objekte zu synchronisieren, musst du die URL deiner immocore-Instanz ange
 
 ---
 
-## LiteSpeed-Server beenden Hintergrundprozesse
-
-Auf Servern mit LiteSpeed (LSWS/LSAPI, zum Beispiel Hostinger) beendet der Webserver einen PHP-Prozess,
-sobald die Verbindung geschlossen wird, über die er gestartet wurde. Der Sync startet seine
-Hintergrund-Worker genau so - mit einer nicht blockierenden Anfrage an `admin-ajax.php` - und wird deshalb
-nach wenigen Sekunden abgebrochen. Das Plugin kann das nicht erkennen: es gibt **keinen** PHP-Fehler,
-keinen fehlgeschlagenen Datensatz, keinen neuen Worker-Aufruf. Der Lauf bleibt einfach bei
-"Synchronisiert... (n/gesamt)" stehen und bewegt sich nicht mehr.
-
-Der Admin-Bereich zeigt in diesem Fall einen Hinweis an. Abhilfe schafft die LiteSpeed-Anweisung
-`noabort`. Sie muss für `admin-ajax.php` (die Worker) **und** `wp-cron.php` (den Healthcheck) gelten - in der
-`.htaccess` im WordPress-Hauptverzeichnis, **oberhalb** des WordPress-Blocks:
-
-```apache
-<IfModule LiteSpeed>
-    RewriteEngine On
-    RewriteRule (wp-cron|admin-ajax)\.php$ - [E=noabort:1]
-</IfModule>
-```
-
-Wichtig:
-
-- Die Anweisung **nicht** für alle Anfragen setzen (`.*`). LiteSpeed weist ausdrücklich darauf hin, dass eine
-  Website, die in Ressourcen-Limits läuft, dadurch komplett hängen bleiben kann. Je enger der Pfad, desto besser.
-- `ignore_user_abort(true)` hilft unter LiteSpeed **nicht** - LiteSpeed wertet diese PHP-Einstellung nicht aus.
-- `noconntimeout` ist hier nicht nötig: es würde die Verbindung offen halten, die der Sync absichtlich sofort
-  schließt.
-- Nachweis: nicht im PHP-Log, sondern im **LiteSpeed-Fehlerprotokoll** (im Hosting-Panel oft unter
-  Logs/Error Log). Dort darf für die Sync-Requests keine Zeile `Abort request processing ... kill: 1` mehr
-  auftauchen. Startet man danach einen Sync, läuft er durch.
-- Alternativ kann die Anweisung auch der Hoster setzen (LiteSpeed: "External Application Abort: No Abort").
-  Das gilt dann für alle Websites des Servers.
-
-Das Plugin erkennt die Anweisung selbst: der Worker merkt sich, was er vorgefunden hat, und der Hinweis im
-Admin-Bereich verschwindet, sobald `noabort` dort ankommt.
-
----
-
 ## Einbettung der Objektsuche/-karte
 
-Die einfache Objektsuche/-karte kann über den 
-Shortcode `[domos-list]` in eine beliebige Seite eingebettet werden.
-
-### Portfolio-Liste wie in immocore
+### Portfolio-Liste (`[domos-portfolio]`, empfohlen)
 
 Der Shortcode `[domos-portfolio]` zeigt die Objektliste der immocore-Seite `/objekte` mit Suche, Ortsvorschlägen, Filtern und Karte. Die Kacheln und die Karte verlinken auf die Exposé-Seiten dieser Website. Die Liste übernimmt die Sprache der Website; mit `[domos-portfolio language="en"]` lässt sie sich festlegen. Ist diese Sprache in den Plugin-Einstellungen synchronisiert, öffnen die Links das Exposé ebenfalls in dieser Sprache (`?domos_language=en`).
 
@@ -125,6 +84,13 @@ Farben und Schrift kommen wie beim Exposé aus den Filtern `domos_primary_shades
 Setze den Shortcode nur einmal pro Seite ein: Die Liste speichert ihre Filter in der Adresse der Seite, zwei Listen würden sich die Filter teilen.
 
 Die Liste zeigt Kacheln und Karte nebeneinander und braucht dafür die volle Breite der Seite. Block-Themes setzen den Seiteninhalt in eine schmale Spalte. Setze den Shortcode-Block deshalb in eine Gruppe mit der Ausrichtung „Volle Breite“. Die Seite darf nicht `/objekte/` heißen, denn diese Adresse gehört dem Archiv der Exposés.
+
+### Einfache Objektliste (`[domos-list]`, veraltet)
+
+> [!WARNING]
+> `[domos-list]` ist veraltet und wird in einer zukünftigen Version entfernt. Verwende stattdessen `[domos-portfolio]`.
+
+Der Shortcode `[domos-list]` bettet die einfache Objektsuche/-karte in eine beliebige Seite ein. Er funktioniert vorerst weiter, erhält aber keine neuen Funktionen mehr.
 
 ---
 
@@ -424,12 +390,12 @@ add_action('domos_estate_escape_hatch', function (\SchemaImmo\Estate $estate) {
 
 ### 9. `domos_frontend_language`
 
-Legt die Sprache fest, in der die Exposés gerendert werden sollen.
+Legt die Sprache fest, in der die Exposés und die Portfolio-Liste (`[domos-portfolio]`) gerendert werden sollen.
 
 Hiermit können andere Übersetzungs-Plugins wie WPML oder Polylang integriert werden, indem die aktuelle Sprache aus dem Plugin abgefragt wird.
 
 > [!WARNING]
-> Es dürfen nur unterstützte Sprachen über diesen Filter zurückgegeben werden.
+> Es dürfen nur unterstützte Sprachen über diesen Filter zurückgegeben werden: `de`, `en`, `fr`, `it`, `es`, `nl`, `tr`, `ar`, `ua`, `ja`, `cn`. Achtung: Ukrainisch ist `ua` (nicht `uk`) und Chinesisch `cn` (nicht `zh`). Bei einer anderen Sprache bleibt die Portfolio-Liste leer.
 
 
 **Standardwert:** `'de'`
@@ -547,6 +513,44 @@ Dieses Beispiel zeigt, wie alle verfügbaren Filter verwendet werden können, um
 - Alle Filter sollten vor der Initialisierung des immocore Plugins hinzugefügt werden, z.B. in `functions.php` oder einem eigenen Plugin.
 - Bei der Modifizierung von Farbarrays stellen Sie bitte sicher, dass Sie die gleiche Struktur (50 bis 950) beibehalten, um Fehler zu vermeiden. Für inspiration kannst du dir die [Tailwind-Palette](https://tailwindcss.com/docs/customizing-colors#color-palette-reference) anschauen.
 - Dieses Plugin benötigt eine WordPress-Installation mit mindestens PHP 8.2. Ältere PHP-Versionen werden nicht mehr unterstützt.
+
+---
+
+## LiteSpeed-Server beenden Hintergrundprozesse
+
+Auf Servern mit LiteSpeed (LSWS/LSAPI, zum Beispiel Hostinger) beendet der Webserver einen PHP-Prozess,
+sobald die Verbindung geschlossen wird, über die er gestartet wurde. Der Sync startet seine
+Hintergrund-Worker genau so - mit einer nicht blockierenden Anfrage an `admin-ajax.php` - und wird deshalb
+nach wenigen Sekunden abgebrochen. Das Plugin kann das nicht erkennen: es gibt **keinen** PHP-Fehler,
+keinen fehlgeschlagenen Datensatz, keinen neuen Worker-Aufruf. Der Lauf bleibt einfach bei
+"Synchronisiert... (n/gesamt)" stehen und bewegt sich nicht mehr.
+
+Der Admin-Bereich zeigt in diesem Fall einen Hinweis an. Abhilfe schafft die LiteSpeed-Anweisung
+`noabort`. Sie muss für `admin-ajax.php` (die Worker) **und** `wp-cron.php` (den Healthcheck) gelten - in der
+`.htaccess` im WordPress-Hauptverzeichnis, **oberhalb** des WordPress-Blocks:
+
+```apache
+<IfModule LiteSpeed>
+    RewriteEngine On
+    RewriteRule (wp-cron|admin-ajax)\.php$ - [E=noabort:1]
+</IfModule>
+```
+
+Wichtig:
+
+- Die Anweisung **nicht** für alle Anfragen setzen (`.*`). LiteSpeed weist ausdrücklich darauf hin, dass eine
+  Website, die in Ressourcen-Limits läuft, dadurch komplett hängen bleiben kann. Je enger der Pfad, desto besser.
+- `ignore_user_abort(true)` hilft unter LiteSpeed **nicht** - LiteSpeed wertet diese PHP-Einstellung nicht aus.
+- `noconntimeout` ist hier nicht nötig: es würde die Verbindung offen halten, die der Sync absichtlich sofort
+  schließt.
+- Nachweis: nicht im PHP-Log, sondern im **LiteSpeed-Fehlerprotokoll** (im Hosting-Panel oft unter
+  Logs/Error Log). Dort darf für die Sync-Requests keine Zeile `Abort request processing ... kill: 1` mehr
+  auftauchen. Startet man danach einen Sync, läuft er durch.
+- Alternativ kann die Anweisung auch der Hoster setzen (LiteSpeed: "External Application Abort: No Abort").
+  Das gilt dann für alle Websites des Servers.
+
+Das Plugin erkennt die Anweisung selbst: der Worker merkt sich, was er vorgefunden hat, und der Hinweis im
+Admin-Bereich verschwindet, sobald `noabort` dort ankommt.
 
 ---
 

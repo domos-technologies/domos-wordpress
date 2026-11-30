@@ -7,8 +7,10 @@
 - added: `[domos-portfolio]` loads its script and stylesheet with `?ver=` and the plugin version, so caches do not serve the old files after an update.
 - added: `[domos-portfolio]` keeps its filters in the page address, so a filtered list can be bookmarked or shared, and it is still filtered when a visitor comes back from an exposé.
 - added: `[domos-portfolio]` takes the website's colors (`domos_primary_shades`), fonts (`domos_font_families`) and language (`domos_frontend_language`, or the attribute `language`, e.g. `[domos-portfolio language="en"]`). It renders into a shadow root with its own stylesheet `public/css/portfolio.css`, so the theme's styles do not change it and it does not change the theme.
-- added: `[domos-portfolio]` needs immocore with the search API v3. One list per page.
+- added: one `[domos-portfolio]` list per page.
+- deprecated: `[domos-list]`. `[domos-portfolio]` is the recommended shortcode now; `[domos-list]` keeps working for now, gets no new features and will be removed in a future version.
 - changed: when the theme brings its own Alpine 3 (`window.Alpine`), the plugin uses it for the exposé and the portfolio list instead of starting a second Alpine, which initialized the theme's Alpine components twice. Without one (or next to an Alpine 2), the plugin starts its own, as before.
+- added: the settings screen warns when the server is LiteSpeed and it aborts the background sync workers. LiteSpeed ends the PHP process of a worker as soon as the request that started it closes, so the sync stopped after a few seconds without a PHP error. The notice links to the README section "LiteSpeed-Server beenden Hintergrundprozesse" with the `.htaccess` fix, and it hides itself once a worker confirms the fix.
 - unchanged: `[domos-list]`, `public/css/frontend.css` and `public/css/admin.css` are the same as in 3.6.0.
 
 ## 3.6.0
