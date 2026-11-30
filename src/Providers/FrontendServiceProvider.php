@@ -4,6 +4,7 @@ namespace Domos\Core\Providers;
 
 use Domos\Core\DOMOS;
 use Domos\Core\EstatePost;
+use Domos\Core\PortfolioShortcode;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use SchemaImmo\Rentable\Space\Type;
@@ -17,6 +18,9 @@ class FrontendServiceProvider implements Provider
         add_action('wp_enqueue_scripts', [$this, 'enqueueScripts'], 100);
 
 		add_shortcode('domos-list', [$this, 'renderListShortcode']);
+
+		// The portfolio list of immocore's page /objekte, see PortfolioShortcode
+		add_shortcode(PortfolioShortcode::TAG, [PortfolioShortcode::class, 'render']);
     }
 
     public function boot()
